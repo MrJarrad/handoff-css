@@ -143,7 +143,7 @@ test("a single-mode export emits exactly what it did before (no mode block, noth
 });
 
 test("every declaration the single-mode export emitted is still emitted unchanged", () => {
-  const key = (css) => new Set(rules(css).flatMap(([w, sel, body]) => [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => `${w}|${sel}|${m[1]}|${m[2].trim()}`)));
+  const key = (css) => new Set(rules(css).flatMap(([w, sel, body]) => [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => `${w}|${sel.replace(/^:root, \[.*$/, ":root")}|${m[1]}|${m[2].trim()}`)));
   const before = key(run(docV17c()).tokensCss);
   const after = key(run(withMode(docV17c()).doc).tokensCss);
   const missing = [...before].filter((k) => !after.has(k));
@@ -155,7 +155,7 @@ test("a STRING font-style variable resolves to its numeric weight in every mode,
   const out = run(doc);
   const rows = rules(out.tokensCss);
   const name = webName(strong);
-  const base = declares(rows.filter(([w, sel]) => w === "" && sel === ":root").map(([, , b]) => b).join("\n"), name);
+  const base = declares(rows.filter(([w, sel]) => w === "" && sel.startsWith(":root")).map(([, , b]) => b).join("\n"), name);
   assert.equal(base, strong.fontWeightNumeric.css);
   const modeBody = rows.filter(([w, sel]) => w === "" && sel === ATTR).map(([, , b]) => b).join("\n");
   assert.equal(declares(modeBody, name), "400");
@@ -180,4 +180,9 @@ test("a text style that binds a font-style variable emits font-weight through it
     assert.ok(rule, `${sel} not emitted`);
     assert.equal(declares(rule[2], "font-weight"), `var(${webName(strong)}, ${strong.fontWeightNumeric.css})`);
   }
+});
+
+test("the default mode of an attribute-keyed collection is scoped under its own attribute as well as :root", () => {
+  const css = run(withMode(docV17c()).doc).tokensCss;
+  assert.match(css, /^:root, \[data-jhd-text-primitives-mode="[^"]+"\] \{/m, "a default-mode element nested in another mode's scope must resolve to the default again");
 });

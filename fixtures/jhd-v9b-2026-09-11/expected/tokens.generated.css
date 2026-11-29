@@ -12,7 +12,7 @@
 */
 
 /* --- action ------------------------------------------------------ */
-:root {
+:root, [data-jhd-action-mode="100"] {
   --border-width-button-border-width: var(--border-100); /* 1px */
   --border-width-button-justified-border-width: var(--border-300-primary); /* 2px */
   --border-width-text-border-width: var(--border-200); /* 1.5px */
@@ -669,7 +669,7 @@
 }
 
 /* --- icon -------------------------------------------------------- */
-:root {
+:root, [data-jhd-icon-mode="400"] {
   --icon-dimension-height: var(--dimension-1600); /* 5rem */
   --icon-dimension-width: var(--dimension-1600); /* 5rem */
   --icon-radius-100: var(--radius-200); /* 0.125rem */

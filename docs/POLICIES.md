@@ -57,7 +57,10 @@ The export publishes `breakpoints.entries`, one row per mode: `widthPx`,
   ascending width order. The second axis is a **selector, not a width**:
   `layoutVariant === "default"` lands on `:root`, any other variant on
   `[<layout.variantAttribute>="<variant>"]` inside the same media block.
-- any other multi-mode collection → default mode on `:root`, every other mode on
+- any other multi-mode collection → default mode on `:root` and on its own
+  `[<modes.collectionModeAttribute>="<default mode name>"]` (so an element that
+  declares the default mode inside another mode's scope resolves to the default
+  again instead of inheriting), every other mode on
   `[<modes.collectionModeAttribute>="<mode name>"]` (the export publishes no
   width or theme semantics for these).
 
