@@ -103,8 +103,13 @@ export function placementsFor(collection, mode, ctx, cfg) {
     return mode.id === ctx.layout.baseModeId ? [variantBase(variant, cfg), at] : [at];
   }
 
-  if (isDefault) return [{ media: null, selector: ":root", width: -1 }];
-  return [{ media: null, selector: `[${modeAttribute(collection.name, cfg)}="${mode.name}"]`, width: -1 }];
+  // The default mode sits on `:root` AND under its own attribute: an element
+  // that declares the default mode inside a scope that declared another mode
+  // must resolve to the default again, and with no rule keyed on the default
+  // mode's attribute it would inherit the outer mode's custom properties.
+  const own = `[${modeAttribute(collection.name, cfg)}="${mode.name}"]`;
+  if (isDefault) return [{ media: null, selector: `:root, ${own}`, width: -1 }];
+  return [{ media: null, selector: own, width: -1 }];
 }
 /**
  * The unconditional (media-free) scope of one layout variant: `:root` for the
@@ -279,6 +284,7 @@ export function modeDependents(doc, ctx, cfg, isExcluded) {
  * attribute on that element or on a descendant of it.
  */
 export function mirrorPlacement(p, attr) {
-  if (p.selector === ":root") return { ...p, selector: attr };
+  // `:root` alone, or `:root` beside the default mode's own attribute selector.
+  if (p.selector === ":root" || p.selector.startsWith(":root, [")) return { ...p, selector: attr };
   return { ...p, selector: `${p.selector}${attr}, ${p.selector} ${attr}` };
 }
